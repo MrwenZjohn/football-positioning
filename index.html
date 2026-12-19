@@ -566,7 +566,7 @@ body.pkopen{overflow:hidden}
 .pk.keep .pkbtns{grid-template-columns:1fr 1fr 1fr;grid-template-areas:"ul uc ur" "dl dc dr";gap:8px}.pk.keep .pkbtns .btn{font-size:16px;min-height:50px;padding-left:6px;padding-right:6px}
 .pkbtns .btn:disabled{opacity:.45}
 .pkbtns .btn.on{opacity:1;outline:3px solid var(--me);outline-offset:2px}
-.gver{white-space:nowrap}.pkend{display:flex;justify-content:center}.pkend .btn{min-width:60%;min-height:50px}
+.gver{white-space:nowrap}.statsnote{display:block;margin-top:4px}.pkend{display:flex;justify-content:center}.pkend .btn{min-width:60%;min-height:50px}
 .cf{position:absolute;top:-12px;width:8px;height:12px;border-radius:2px;animation:cffall 1.8s ease-in forwards;pointer-events:none}
 @keyframes cffall{to{transform:translate(var(--dx),360px) rotate(var(--r));opacity:.2}}
 .mbox{border:2px solid var(--line);border-radius:14px;padding:12px 16px;margin-top:14px;display:grid;gap:6px;background:var(--surface)}
@@ -7027,17 +7027,21 @@ function statsPid(){ try{ let p=localStorage.getItem("fpq-pid"); if(!p){ p=Math.
 function statsSend(o){ if(!STATS_ON) return; try{
   const d=JSON.stringify({pid:statsPid(),mid:S.matchId||"",mode:S.duo?"duo":"solo",fmt:S.fmt||"",pos:S.pos||"",lv:S.lv?S.lv.id:"",n:S.qs?S.qs.length:0,ver:GAME_VER+(/github\.io$/.test(location.hostname)?"":" TEST"),lang:typeof LANG!=="undefined"?LANG:"",...o});
   fetch(STATS_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:d}).catch(()=>{}); }catch(e){} }
-function statsEnd(){ const m=S.mt||newMatch(), qs=(S.qs||[]).map((q,i)=>{ const p=S.picks[i], ot=k=>{ const o=(q.opts||[]).find(o=>o.k===k); return o?o.text:(k==="T"?"（時間到）":""); };
-    return {id:q.id,t:q.title,a:q.ans,p:p==null?"":p,at:ot(q.ans),pt:p==null?"":ot(p),pos:q.pos,tier:q.tier,who:S.duo?i%2:null}; });
+function statsQs(only){ return (S.qs||[]).map((q,i)=>{ const p=S.picks[i], ot=k=>{ const o=(q.opts||[]).find(o=>o.k===k); return o?o.text:(k==="T"?"（時間到）":""); };
+    return {id:q.id,t:q.title,a:q.ans,p:p==null?"":p,at:ot(q.ans),pt:p==null?"":ot(p),pos:q.pos,tier:q.tier,who:S.duo?i%2:null,sec:(S.qsec||[])[i],vsec:(S.vsec||[])[i]}; }).filter(x=>!only||x.p!==""); }
+function statsQuit(how){ if(S.statsDone||!S.qs) return; S.statsDone=true; if(S.vT0&&S.picks[S.i]!=null&&(S.vsec||[])[S.i]==null) S.vsec[S.i]=Math.round((Date.now()-S.vT0)/100)/10;
+  const qs=statsQs(true), q=S.qs[S.i]; statsSend({type:"quit",how,at:S.i+1,atq:q?q.id:"",right:qs.filter(x=>x.p===x.a).length,qs}); }
+addEventListener("pagehide",()=>{ if(S.screen==="quiz"&&!S.splash) statsQuit("close"); });
+function statsEnd(){ if(S.statsDone) return; S.statsDone=true; const m=S.mt||newMatch(), qs=statsQs(false);
   statsSend({type:"end",us:S.duo?m.pts[0]:m.us,opp:S.duo?m.pts[1]:m.opp,right:qs.filter(q=>q.p===q.a).length,qs}); }
 function start(lvId){
   S.duo=S.mode==="duo"?{names:(S.duoNames||["",""]).slice()}:null; S.view=0;
-  S.lv=LEVELS.find(l=>l.id===lvId); S.qs=draw(S.pos,S.lv); S.i=0; S.picks=[]; S.quote=null; S.mt=newMatch(); S.matchId=rptNewId(); S.pkOn=false; statsSend({type:"start"});
+  S.lv=LEVELS.find(l=>l.id===lvId); S.qs=draw(S.pos,S.lv); S.i=0; S.picks=[]; S.quote=null; S.mt=newMatch(); S.matchId=rptNewId(); S.pkOn=false; S.qsec=[]; S.vsec=[]; S.qTi=-1; S.vT0=0; S.statsDone=false; statsSend({type:"start"});
   (S.duo?S.duoAv:[S.av]).forEach(artPre); S.splash=true; kickoffSplash(()=>{ S.splash=false; renderQ(); });
 }
 
 function renderQ(){
-  S.screen="quiz"; stopTimer(); homeLang();
+  S.screen="quiz"; stopTimer(); homeLang(); if(S.picks[S.i]==null&&S.qTi!==S.i){ S.qTi=S.i; S.qT0=Date.now(); }
   const q=S.qs[S.i], picked=S.picks[S.i], revealed=picked!=null, ok=picked===q.ans, lv={...S.lv,sec:S.duo?DUO_LIMIT:(S.timed?TIME_LIMIT:0)};
   const prog=S.qs.map((qq,j)=>{const p=S.picks[j]; return `<i class="${p==null?(j===S.i?'cur':''):(p===qq.ans?'ok':'bad')}"></i>`;}).join("");
   const opts=q.opts.map(o=>{ let c=""; if(revealed) c=o.k===q.ans?"right":(o.k===picked?"wrong":"dim");
@@ -7074,7 +7078,7 @@ function renderQ(){
   const n=document.getElementById("next"); if(n) n.onclick=next;
   const qd=app.querySelector(".quit");
   app.querySelectorAll("[data-quit]").forEach(b=>b.onclick=()=>{ const a=b.dataset.quit;
-    if(a==="stay"){ qd.open=false; return; }
+    if(a==="stay"){ qd.open=false; return; } statsQuit(a);
     if(a==="solo"||a==="mode"){ S.mode=null; S.duo=null; go(renderIntro); return; }
     if(a==="top"){ S.mode=null; S.duo=null; go(()=>{ renderIntro(); window.scrollTo(0,0); }); return; }
     go(a==="lvl"?renderLevels:a==="pos"?renderPositions:renderIntro); });
@@ -7142,12 +7146,13 @@ document.addEventListener("click",e=>{
   if(act==="send"){ const t=pan.querySelector('.rpt-tag[aria-checked="true"]'), list=rptLoad().filter(r=>!rptSame(r,ctx));
     list.push({questionId:ctx.questionId,format:ctx.format,position:ctx.position,difficulty:ctx.difficulty,player:ctx.player,playerAnswer:ctx.playerAnswer,correctAnswer:ctx.correctAnswer,
       tag:t?t.dataset.v:null,comment:pan.querySelector(".rpt-in").value.trim().slice(0,120),reportedAt:new Date().toISOString(),matchId:ctx.matchId,mirrored:ctx.mirrored});
+    statsSend({type:"report",qid:ctx.questionId+(ctx.mirrored?"~m":""),tag:t?t.dataset.v:"",comment:pan.querySelector(".rpt-in").value.trim().slice(0,120),pick:ctx.playerAnswer||"",ans:ctx.correctAnswer});
     close(); if(rptStore(list)){ btn.innerHTML=rptBtnText(true); rptMsg(w,L3("已先儲存，比賽結束後可整理成文字","Saved. You can gather it as text after the match","保存しました。試合後に文章にまとめられます")); rptGate(); }
     else rptMsg(w,L3("這個瀏覽器無法儲存回報","This browser can't save reports","このブラウザでは保存できません")); }
 });
 function choose(k){
   if(S.picks[S.i]!=null||Date.now()<(S.pkGuard||0)) return; stopTimer();
-  S.picks[S.i]=k; matchEvent(k); renderQ();
+  S.picks[S.i]=k; if(S.qsec) S.qsec[S.i]=Math.round((Date.now()-(S.qT0||Date.now()))/100)/10; S.vT0=Date.now(); matchEvent(k); renderQ();
   const v=app.querySelector(".verdict"); if(v&&window.innerWidth<820) v.scrollIntoView({behavior:"smooth",block:"center"});
   const n=document.getElementById("next"); if(n&&window.innerWidth>=820) n.focus({preventScroll:true});
 }
@@ -7279,7 +7284,7 @@ function endSplash(done){ if(S.splash) return; S.splash=true; stopTimer(); stats
   const end=()=>{ if(gone) return; gone=true; clearTimeout(t); ov.remove(); S.splash=false; done(); };
   // 6 s; a tap can skip it only after 2.5 s (a tap meant for the closing mini-game must not swallow it)
   const t=0, stopSeq=artSeq(ov,ov._ready||Promise.resolve(),()=>{ stopSeq(); end(); },[1000,2000,5500]); }
-function next(){ if(S.pkOn||S.splash) return; const e=S.mt&&S.mt.ev[S.i];
+function next(){ if(S.pkOn||S.splash) return; const e=S.mt&&S.mt.ev[S.i]; if(S.vsec&&S.vT0&&S.vsec[S.i]==null) S.vsec[S.i]=Math.round((Date.now()-S.vT0)/100)/10;
   if(e&&e.mini&&!e.played){ e.played=true; miniGame(e.mini,advance); return; }
   advance(); }
 
@@ -8177,7 +8182,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r35o・2026/12/20";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r35p・2026/12/20";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
@@ -8292,7 +8297,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-ottab]");
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-ot]"); if(!b) return; const p=b.closest(".otbox").querySelector(".otpanel"), open=p.hidden; p.hidden=!open; b.setAttribute("aria-expanded",open); b.classList.toggle("on",open); if(open) p.scrollIntoView({behavior:RM()?"auto":"smooth",block:"nearest"}); });
 function guestHTML(){
   return `<footer class="guest" data-nt>
-    <p class="guest-note">${L3("此為MrwenZ設計純為個人學習使用，任何建議請洽 ","Designed by MrwenZ purely for personal learning. Suggestions are welcome at ","MrwenZが個人の学習のために制作したものです。ご意見・ご提案は ")}<a href="mailto:${DESIGNER_MAIL}">${DESIGNER_MAIL}</a>${L3("",""," まで")}${STATS_ON?L3("為了改進題目，本遊戲會匿名記錄作答結果（不含姓名）。","To improve the questions, answers are recorded anonymously (no names).","問題改善のため、回答を匿名で記録しています（名前は含みません）。"):""}<span class="gver">${L3("（版本 ","(version ","（バージョン ")+GAME_VER+L3("）",")","）")}</span></p>
+    <p class="guest-note">${L3("此為MrwenZ設計純為個人學習使用，任何建議請洽 ","Designed by MrwenZ purely for personal learning. Suggestions are welcome at ","MrwenZが個人の学習のために制作したものです。ご意見・ご提案は ")}<a href="mailto:${DESIGNER_MAIL}">${DESIGNER_MAIL}</a>${L3("",""," まで")}${STATS_ON?`<span class="statsnote">${L3("為了改進題目，本遊戲會匿名記錄作答結果與題目回報（不含姓名）。","To improve the questions, answers and question reports are recorded anonymously (no names).","問題改善のため、回答と問題への報告を匿名で記録しています（名前は含みません）。")}</span>`:""}<span class="gver">${L3("（版本 ","(version ","（バージョン ")+GAME_VER+L3("）",")","）")}</span></p>
     <textarea id="gbmsg" rows="3" maxlength="1000" aria-label="${L3("留言區","Message","メッセージ")}" placeholder="${L3("留言區：想說的話、建議，或發現哪一題有錯…","Leave a message: ideas, suggestions, or a question you think is wrong…","メッセージ：感想やご提案、間違いに気づいた問題など…")}"></textarea>
     <div class="guest-row"><button class="btn" id="gbsend">${L3("寄出留言","Send message","メッセージを送る")}</button><button class="btn ghost" id="gbcopy">${L3("複製信箱","Copy e-mail address","アドレスをコピー")}</button></div>
     <p class="guest-msg" id="gbstatus" role="status"></p>
