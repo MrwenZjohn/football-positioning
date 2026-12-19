@@ -7021,9 +7021,18 @@ function renderLevels(){
   app.querySelectorAll(".level").forEach(b=>b.onclick=()=>go(()=>start(+b.dataset.lv)));
 }
 
+// anonymous stats (r35o): no names; a random per-browser id only to estimate how many people played
+const STATS_URL="https://script.google.com/macros/s/AKfycbxd7gB6vWRbEAPj51XjufUyEMvbOZc9s7QiBNcd-zRGSSK8lfkQ-841CVjEWnuxWD4fWQ/exec", STATS_ON=/\.github\.io$/.test(location.hostname)||(/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&/statstest/.test(location.search));
+function statsPid(){ try{ let p=localStorage.getItem("fpq-pid"); if(!p){ p=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); localStorage.setItem("fpq-pid",p); } return p; }catch(e){ return "nostore"; } }
+function statsSend(o){ if(!STATS_ON) return; try{
+  const d=JSON.stringify({pid:statsPid(),mid:S.matchId||"",mode:S.duo?"duo":"solo",fmt:S.fmt||"",pos:S.pos||"",lv:S.lv?S.lv.id:"",n:S.qs?S.qs.length:0,ver:GAME_VER+(/github\.io$/.test(location.hostname)?"":" TEST"),lang:typeof LANG!=="undefined"?LANG:"",...o});
+  fetch(STATS_URL,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:d}).catch(()=>{}); }catch(e){} }
+function statsEnd(){ const m=S.mt||newMatch(), qs=(S.qs||[]).map((q,i)=>{ const p=S.picks[i], ot=k=>{ const o=(q.opts||[]).find(o=>o.k===k); return o?o.text:(k==="T"?"（時間到）":""); };
+    return {id:q.id,t:q.title,a:q.ans,p:p==null?"":p,at:ot(q.ans),pt:p==null?"":ot(p),pos:q.pos,tier:q.tier,who:S.duo?i%2:null}; });
+  statsSend({type:"end",us:S.duo?m.pts[0]:m.us,opp:S.duo?m.pts[1]:m.opp,right:qs.filter(q=>q.p===q.a).length,qs}); }
 function start(lvId){
   S.duo=S.mode==="duo"?{names:(S.duoNames||["",""]).slice()}:null; S.view=0;
-  S.lv=LEVELS.find(l=>l.id===lvId); S.qs=draw(S.pos,S.lv); S.i=0; S.picks=[]; S.quote=null; S.mt=newMatch(); S.matchId=rptNewId(); S.pkOn=false;
+  S.lv=LEVELS.find(l=>l.id===lvId); S.qs=draw(S.pos,S.lv); S.i=0; S.picks=[]; S.quote=null; S.mt=newMatch(); S.matchId=rptNewId(); S.pkOn=false; statsSend({type:"start"});
   (S.duo?S.duoAv:[S.av]).forEach(artPre); S.splash=true; kickoffSplash(()=>{ S.splash=false; renderQ(); });
 }
 
@@ -7250,7 +7259,7 @@ function vsHTML(p){ const w=p[0]>p[1]?0:p[1]>p[0]?1:-1, sh=P=>AV_SHIRT[avFix(S.d
   const col=P=>`<div class="vscol">${w===P?VS_CROWN:'<span class="vscrown"></span>'}<b class="vssc">${p[P]}</b><span class="vsnm">${esc(duoName(P))}</span></div>`;
   return `<div class="vstop" style="--ca:${sh(0)};--cb:${sh(1)}"><div class="vslight"></div>${[0,1].map(P=>`<div class="vsp p${P}">${vsFig(S.duoAv[P],P)}</div>`).join("")}</div>
   <div class="vsbot" role="status" aria-label="${esc(duoName(0))} ${p[0]} : ${p[1]} ${esc(duoName(1))}">${col(0)}<b class="vsdash">-</b>${col(1)}</div>`; }
-function endSplash(done){ if(S.splash) return; S.splash=true; stopTimer();
+function endSplash(done){ if(S.splash) return; S.splash=true; stopTimer(); statsEnd();
   const m=S.mt||newMatch(), tag={win:"WIN",loss:"LOSE",draw:"DRAW"}, row=(av,name,res,big)=>`<div class="esrow ${res}${big?" big":""}"><span class="estag">${tag[res]}</span><span class="esav">${avatarSVG(av,{vb:"6 -6 108 108"})}</span><b class="esname">${name}</b></div>`;
   let rows, word, sc;
   if(S.duo){ const p=m.pts, w=p[0]>p[1]?0:p[1]>p[0]?1:-1; sc=`${p[0]} : ${p[1]}`;
@@ -8168,7 +8177,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r35n・2026/12/19";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r35o・2026/12/20";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
@@ -8283,7 +8292,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-ottab]");
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-ot]"); if(!b) return; const p=b.closest(".otbox").querySelector(".otpanel"), open=p.hidden; p.hidden=!open; b.setAttribute("aria-expanded",open); b.classList.toggle("on",open); if(open) p.scrollIntoView({behavior:RM()?"auto":"smooth",block:"nearest"}); });
 function guestHTML(){
   return `<footer class="guest" data-nt>
-    <p class="guest-note">${L3("此為MrwenZ設計純為個人學習使用，任何建議請洽 ","Designed by MrwenZ purely for personal learning. Suggestions are welcome at ","MrwenZが個人の学習のために制作したものです。ご意見・ご提案は ")}<a href="mailto:${DESIGNER_MAIL}">${DESIGNER_MAIL}</a>${L3("",""," まで")}<span class="gver">${L3("（版本 ","(version ","（バージョン ")+GAME_VER+L3("）",")","）")}</span></p>
+    <p class="guest-note">${L3("此為MrwenZ設計純為個人學習使用，任何建議請洽 ","Designed by MrwenZ purely for personal learning. Suggestions are welcome at ","MrwenZが個人の学習のために制作したものです。ご意見・ご提案は ")}<a href="mailto:${DESIGNER_MAIL}">${DESIGNER_MAIL}</a>${L3("",""," まで")}${STATS_ON?L3("為了改進題目，本遊戲會匿名記錄作答結果（不含姓名）。","To improve the questions, answers are recorded anonymously (no names).","問題改善のため、回答を匿名で記録しています（名前は含みません）。"):""}<span class="gver">${L3("（版本 ","(version ","（バージョン ")+GAME_VER+L3("）",")","）")}</span></p>
     <textarea id="gbmsg" rows="3" maxlength="1000" aria-label="${L3("留言區","Message","メッセージ")}" placeholder="${L3("留言區：想說的話、建議，或發現哪一題有錯…","Leave a message: ideas, suggestions, or a question you think is wrong…","メッセージ：感想やご提案、間違いに気づいた問題など…")}"></textarea>
     <div class="guest-row"><button class="btn" id="gbsend">${L3("寄出留言","Send message","メッセージを送る")}</button><button class="btn ghost" id="gbcopy">${L3("複製信箱","Copy e-mail address","アドレスをコピー")}</button></div>
     <p class="guest-msg" id="gbstatus" role="status"></p>
