@@ -559,7 +559,8 @@ body.pkopen{overflow:hidden}
 @keyframes pkshake{20%{transform:translateX(-10px)}40%{transform:translateX(9px)}60%{transform:translateX(-6px)}80%{transform:translateX(4px)}}
 .pkbar{display:flex;align-items:center;gap:10px}
 .pktk{flex:1;display:block;height:10px;border-radius:99px;background:var(--surface2);overflow:hidden}
-.pkbar i{display:block;height:100%;width:100%;border-radius:99px;background:var(--accent);transition:background .2s}
+.pkbar i{display:block;height:100%;width:100%;border-radius:99px;background:var(--accent);transition:background .2s;transform-origin:left center;will-change:transform}
+.pkbtns .btn{touch-action:manipulation;-webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none}
 .pkbar span{font-weight:800;min-width:2.6em;text-align:right}
 .pk.low .pkbar i{background:var(--bad)}
 .pkmsg{margin:0;font-weight:700;min-height:1.7em;text-align:center}
@@ -654,7 +655,7 @@ a.pc .pt{flex:1;min-width:0}
 .kotop{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2vw;padding:14px 4vw 10px;background:#fff;min-height:0}
 .kop{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;min-height:0;animation:kopin .5s both cubic-bezier(.2,1.4,.4,1)}
 .kotop.n2 .kop:nth-child(2){animation-delay:.12s}
-.endsplash.ko .kotop.n2{gap:0;padding-inline:1vw}
+.endsplash.ko .kotop.n2{gap:0;padding-inline:1vw}.endsplash.ko .kotop.n1{padding-inline:calc(1vw + 24.5%)}
 .konm{font:900 clamp(24px,7vw,44px)/1.2 "Noto Sans TC",sans-serif;color:#141414;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
 .artbox{position:relative;width:100%;height:100%;min-height:0}
 .artbox .artfig,.artbox .vsfig{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
@@ -1179,7 +1180,7 @@ const LEVELS = [
   {id:3,name:"職業頂級聯賽",en:"Top Flight",tiers:[2,3,4],hint:false,preview:true,desc:"不再標出黃色提示區，空間要自己看出來。"},
   {id:4,name:"國際大賽",en:"International",tiers:[3,4],hint:false,preview:false,desc:"只剩最難的情境，選項路線也不再預覽。"}
 ];
-const TIME_LIMIT=30, DUO_LIMIT=90;
+const TIME_LIMIT=90, DUO_LIMIT=90;
 
 /* =====================================================================
    QUESTION BANK
@@ -7191,6 +7192,11 @@ function evHTML(e){ if(!e) return "";
   if(S.duo){ const me=esc(duoName(e.p)), him=esc(duoName(1-e.p));
     return `<div class="mev">${e.ok?`<b class="up">${L3(`答對了！${me} 獲得一次射門機會，射進才得 1 分`,`Correct! ${me} gets a shot on goal. Score it to win 1 point.`,`正解！${me}にシュートのチャンス。決めれば1点`)}</b>`
       :`<b class="down">${L3(`${e.to?"時間到":"答錯了"}！對手射門、請你守門，沒守住對手就得１分`,`${e.to?"Time's up":"Wrong"}! Your opponent shoots and you go in goal. If it goes in, your opponent wins 1 point.`,`${e.to?"時間切れ":"不正解"}！相手がシュート、あなたがゴールを守る。決められたら相手に1点`)}</b>`}</div>`; }
+  if(e.mini){ const who=S.name?esc(S.name)+" ":"";
+    return `<div class="mev">${e.ok?`<b class="up">${e.pt?L3(`答對了！累計答對 ${e.nr} 題，我方直接得 1 分，${who}再獲得一次射門機會，射進再得 1 分`,`Correct! ${e.nr} right so far: we score 1 point straight away, and ${who||"you "}get a shot on goal. Score it for 1 more.`,`正解！正解が${e.nr}問に、自チームに1点。さらに${who}シュートのチャンス、決めればもう1点`)
+        :L3(`答對了！${who}獲得一次射門機會，射進才得 1 分`,`Correct! ${who||"You "}get a shot on goal. Score it to win 1 point.`,`正解！${who}シュートのチャンス。決めれば1点`)}</b>`
+      :`<b class="down">${e.pt?L3(`答錯了！累計答錯 ${e.nw} 題，對手直接得 1 分，接著對手射門、請你守門，沒守住對手再得 1 分`,`Wrong! ${e.nw} wrong so far: the opponents score 1 point straight away. Now they shoot and you go in goal. If it goes in, they score 1 more.`,`不正解！不正解が${e.nw}問に、相手に1点。続いて相手がシュート、あなたがゴールを守る。決められたらもう1点`)
+        :L3(`${e.to?"時間到":"答錯了"}！對手射門、請你守門，沒守住對手就得１分`,`${e.to?"Time's up":"Wrong"}! The opponents shoot and you go in goal. If it goes in, they win 1 point.`,`${e.to?"時間切れ":"不正解"}！相手がシュート、あなたがゴールを守る。決められたら相手に1点`)}</b>`}</div>`; }
   const a = e.ok
     ? (e.pt?`<b class="up">${L3(`累計答對 ${e.nr} 題！我方直接得 1 分`,`${e.nr} right so far! We score 1 point straight away`,`正解が${e.nr}問に！自チームに1点`)}</b>`:`<b class="up">${L3("答對了！","Correct!","正解！")}</b>`)
     : (e.pt?`<b class="down">${L3(`累計答錯 ${e.nw} 題，對手直接得 1 分`,`${e.nw} wrong so far: the opponents score 1 point straight away`,`不正解が${e.nw}問に。相手に1点`)}</b>`:`<b class="down">${e.to?L3("時間到！","Time's up!","時間切れ！"):L3("答錯了！","Wrong!","不正解！")}</b>`);
@@ -7465,12 +7471,12 @@ function miniGame(kind,done){
         else { let tx; do{ tx=(R2()*2-1)*50; }while(Math.abs(tx-kp.x)<28); kp.tx=tx; kp.dur=330+R2()*420; kp.dir=Math.sign(tx-kp.x); } }
       const p=Math.min(1,(now-kp.t0)/kp.dur), e=p<.5?2*p*p:1-2*(1-p)*(1-p); kp.x=kp.x0+(kp.tx-kp.x0)*e; tf("pkkp",`translate(${180+kp.x} 0)`); };
     const pick=await new Promise(res=>{ const T=4000,t0=performance.now(), bar=$(".pkbar i"), num=$(".pkbar span"); let fin=false;
-      const end=v=>{ if(fin) return; fin=true; if(v==="T"){ bar.style.width="0%"; num.textContent="0.0"; } document.removeEventListener("keydown",kd,true); res(v); };
+      const end=v=>{ if(fin) return; fin=true; if(v==="T"){ bar.style.transform="scaleX(0)"; num.textContent="0.0"; } document.removeEventListener("keydown",kd,true); res(v); };
       const KK={q:"UL",w:"UC",e:"UR",z:"DL",x:"DC",s:"DC",c:"DR","7":"UL","8":"UC","9":"UR","1":"DL","2":"DC","5":"DC","3":"DR"};
       const kd=ev=>{ if(shoot){ const SK={arrowleft:"DL",arrowright:"DR",arrowup:"UC",arrowdown:"DC",q:"UL",z:"DL",e:"UR",c:"DR",w:"UC",x:"DC",s:"DC","7":"UL","1":"DL","9":"UR","3":"DR","8":"UC","2":"DC","5":"DC"}, v=SK[(ev.key||"").toLowerCase()]; if(v){ ev.preventDefault(); end(v); } }
         else { const v=KK[(ev.key||"").toLowerCase()]; if(v){ ev.preventDefault(); end(v); } } };
-      document.addEventListener("keydown",kd,true); btns.forEach(b=>b.onclick=()=>end(b.dataset.d));
-      const tick=()=>{ if(fin) return; if(shoot) kpStep(performance.now()); const left=Math.max(0,T-(performance.now()-t0)); bar.style.width=(left/T*100)+"%"; num.textContent=(left/1000).toFixed(1); ov.classList.toggle("low",left<T*.4); if(left<=0) end("T"); else requestAnimationFrame(tick); };
+      document.addEventListener("keydown",kd,true); btns.forEach(b=>{ b.onpointerdown=e=>{ if(e.button>0) return; e.preventDefault(); end(b.dataset.d); }; b.onclick=()=>end(b.dataset.d); });
+      const tick=()=>{ if(fin) return; if(shoot) kpStep(performance.now()); const left=Math.max(0,T-(performance.now()-t0)); bar.style.transform="scaleX("+(left/T).toFixed(4)+")"; const tx=(left/1000).toFixed(1); if(num.textContent!==tx) num.textContent=tx; const lo=left<T*.4; if(lo!==ov.classList.contains("low")) ov.classList.toggle("low",lo); if(left<=0) end("T"); else requestAnimationFrame(tick); };
       requestAnimationFrame(tick); setTimeout(()=>end("T"),T+80); });
     btns.forEach(b=>{ b.disabled=true; b.classList.toggle("on",b.dataset.d===pick); });
     ov.classList.remove("frozen","low"); $(".pkfreeze").hidden=true;
@@ -7496,16 +7502,16 @@ function miniGame(kind,done){
         const kTo=wallHit?k0:win?(sd===0?180+Math.sign(k0-180||1)*62:180-sd*62):180+sd*62, kRot=wallHit||kTo===180?0:Math.sign(kTo-180)*72;
         const hi=!win&&!wallHit&&pick[0]==="U", kX=hi?180+sd*58:kTo, kY=hi?-36:kRot?6:-4, dv=Math.sign(kX-180)||1, kR=hi?-dv*14:0;   // hi: leaps up to the top corner
         if(kRot||hi){ el("pkkF").style.display="none"; el(dv<0?"pkkL":"pkkR").style.display=""; }   // the dive drawing, facing the way he goes
-        const dive=tween(hi?80:65,p=>{ const q=easeO(p); tf("pkkp",`translate(${lerp(k0,kX,q)} ${lerp(0,kY,q)})`); el("pkkb").setAttribute("transform",`rotate(${kR*q} 0 118)`); });
+        const dive=tween(hi?240:200,p=>{ const q=easeO(p); tf("pkkp",`translate(${lerp(k0,kX,q)} ${lerp(0,kY,q)})`); el("pkkb").setAttribute("transform",`rotate(${kR*q} 0 118)`); });
         if(wallHit){ const wx=PK_WX[wall];
-          await tween(55,p=>{ const q=easeO(p); tf("pkball",`translate(${lerp(180,wx,q)} ${lerp(246,150,q)}) scale(${lerp(1,.72,q)})`); });
+          await tween(180,p=>{ const q=easeO(p); tf("pkball",`translate(${lerp(180,wx,q)} ${lerp(246,150,q)}) scale(${lerp(1,.72,q)})`); });
           tween(220,p=>tf("pkwall",`translate(0 ${-Math.sin(p*Math.PI*2)*3*(1-p)})`));
           await tween(240,p=>tf("pkball",`translate(${lerp(wx,wx+(wx<180?-50:wx>180?50:30),p)} ${150+110*p-60*Math.sin(p*Math.PI)}) scale(${lerp(.72,1.1,p)})`)); }
         else { const sx=win?tg.x:tg.x-sd*20, sy=tg.y+(win?0:6);
           // rises first, then goes across: a shot that clears the wall
-          await tween(58,p=>{ const q=easeO(p); tf("pkball",`translate(${lerp(180,sx,Math.pow(p,1.6))} ${lerp(246,sy,q)}) scale(${lerp(1,.55,q)})`); });
+          await tween(200,p=>{ const q=easeO(p); tf("pkball",`translate(${lerp(180,sx,Math.pow(p,1.6))} ${lerp(246,sy,q)}) scale(${lerp(1,.55,q)})`); });
           if(win){ await tween(300,p=>tf("pknetg",`translate(0 ${-Math.sin(p*Math.PI*3)*3*(1-p)})`)); }
-          else { await tween(65,p=>tf("pkball",`translate(${lerp(sx,sx+sd*80,p)} ${lerp(sy,170,p)}) scale(${lerp(.55,.75,p)})`)); } }
+          else { await tween(160,p=>tf("pkball",`translate(${lerp(sx,sx+sd*80,p)} ${lerp(sy,170,p)}) scale(${lerp(.55,.75,p)})`)); } }
         await dive;
         if(hi) await tween(260,p=>{ const q=p*p; tf("pkkp",`translate(${kX+sd*8*p} ${lerp(-36,6,q)})`); el("pkkb").setAttribute("transform",`rotate(${lerp(kR,0,p)} 0 118)`); }); }
     } else {
@@ -7523,11 +7529,11 @@ function miniGame(kind,done){
         else { const d=c==="L"?-1:1; mx=cx-d*45; my=up?cy+18:cy+4; mr=up?-d*12:d*8; hop=up?14:0;   // the dive drawing, facing the way he goes
           el("pkmeK").style.display="none"; el(d<0?"pkmeL":"pkmeR").style.display=""; } }
       meT(180,255,0,1);
-      const meDive=pick==="T"?sleep(10):tween(70,p=>{ const q=easeO(p); meT(lerp(180,mx,q),lerp(255,my,q)-hop*Math.sin(Math.PI*q)*.6,mr*q,lerp(1,ms,q)); });
+      const meDive=pick==="T"?sleep(10):tween(200,p=>{ const q=easeO(p); meT(lerp(180,mx,q),lerp(255,my,q)-hop*Math.sin(Math.PI*q)*.6,mr*q,lerp(1,ms,q)); });
       if(win){ await meDive;
         const ox=side.slice(-1)==="L"?-90:side.slice(-1)==="R"?90:(R2()<.5?-90:90); await tween(160,p=>tf("pkball",`translate(${b.x+ox*p} ${b.y-80*p+120*p*p}) scale(${b.s*(1-.3*p)})`)); }
       else { const dx=b.x<180?-1:1;
-        await Promise.all([meDive,tween(140,p=>tf("pkball",`translate(${b.x+dx*40*p} ${b.y+60*p}) scale(${b.s*(1+1.2*p)})`))]);
+        await Promise.all([meDive,tween(200,p=>tf("pkball",`translate(${b.x+dx*40*p} ${b.y+60*p}) scale(${b.s*(1+1.2*p)})`))]);
         el("pkball").style.transition="opacity .25s"; el("pkball").setAttribute("opacity",".15"); }
       await sleep(450);
     }
@@ -7593,7 +7599,7 @@ const AV_SHIRT=["#E53935","#1565C0","#FFFFFF","#111111","#FDD835","#2E9D50","#7B
 const AV_SHIRT_NAME=[["紅色","Red","赤"],["藍色","Blue","青"],["白色","White","白"],["黑色","Black","黒"],["黃色","Yellow","黄"],["綠色","Green","緑"],["紫色","Purple","紫"],["橘色","Orange","オレンジ"],["青綠色","Teal","ティール"],["粉紅色","Pink","ピンク"]];
 const AV_SHIRT_INK=["#fff","#fff","#111","#fff","#111","#fff","#fff","#fff","#fff","#111"];
 const AV_REDS=[0,7,9];
-const AV_DEF=[{g:"m",sk:1,hc:1,hs:3,ex:0,sh:7,v:3},{g:"f",sk:0,hc:2,hs:4,ex:2,sh:3,v:3}], AV_DEF_SOLO={g:"m",sk:1,hc:1,hs:10,ex:0,sh:1,v:3};
+const AV_DEF=[{g:"m",sk:1,hc:1,hs:4,ex:0,sh:1,v:3},{g:"f",sk:0,hc:2,hs:4,ex:2,sh:0,v:3}], AV_DEF_SOLO={g:"m",sk:1,hc:1,hs:10,ex:0,sh:1,v:3};
 const AV_N={sk:7,hc:10,hs:20,ex:16,sh:10};
 // v:3 = saved after the r30e art change (older saves: boys' hairstyle renumbered, darker skin tones folded into the darkest kept)
 function avFix(a,d){ const o={...(d||AV_DEF[0])}; if(a&&typeof a==="object"){ if(a.g==="f"||a.g==="m") o.g=a.g;
@@ -8184,7 +8190,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r35q・2026/12/20";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r35t・2026/12/20";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
