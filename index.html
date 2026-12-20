@@ -7249,7 +7249,7 @@ function kickoffSplash(done){ const ov=document.createElement("div"); ov.classNa
   ov.innerHTML=`<div class="korule"><b>${L3("《遊戲規則》","Game rules","《ゲームルール》")}</b>${rules.map((t,j)=>`<span>${"ab"[j]}. ${t}</span>`).join("")}</div><div class="kotop n${who.length}">${who.map(P=>`<div class="kop">${artBox("bust",P)}<b class="konm">${nm(P)}</b></div>`).join("")}</div><div class="kobot"><b class="koword">${L3("比賽開始！","Kick-off!","キックオフ！")}</b></div>`;
   document.body.appendChild(ov); let gone=false, stop=()=>{};
   const end=()=>{ if(gone) return; gone=true; stop(); ov.remove(); done(); };
-  stop=artSeq(ov,artFill(ov),end,[2000,3000,8000]); }
+  stop=artSeq(ov,artFill(ov),end,[2000,2500,8000]); }
 // result page: winner (solo: the player) in a random action from their hairstyle sheet; a draw shows the busts
 function resHTML(sc,names,w,duo){ const pi=S.artPose!=null?S.artPose:Math.floor(Math.random()*10);
   const top=w>=0||!duo?`<div class="rstop">${artBox("pose",duo?w:-1,pi)}</div>`
@@ -8195,7 +8195,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r35v・2026/12/21";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r35w・2026/12/21";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
