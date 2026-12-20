@@ -651,7 +651,7 @@ a.pc .pt{flex:1;min-width:0}
 .otgd{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:10px;font-size:15.5px;line-height:1.6}
 @media (max-width:480px){.otev li{grid-template-columns:1fr;gap:0}.otbtn{font-size:15px}}
 /* r33 duel result */
-.endsplash.ko{display:grid;grid-template-rows:minmax(0,1fr) auto;place-items:stretch;background:#fff}
+.endsplash.ko{display:grid;grid-template-rows:auto minmax(0,1fr) auto;place-items:stretch;background:#fff}
 .kotop{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:2vw;padding:14px 4vw 10px;background:#fff;min-height:0}
 .kop{display:grid;grid-template-rows:minmax(0,1fr) auto;justify-items:center;min-height:0;animation:kopin .5s both cubic-bezier(.2,1.4,.4,1)}
 .kotop.n2 .kop:nth-child(2){animation-delay:.12s}
@@ -659,6 +659,9 @@ a.pc .pt{flex:1;min-width:0}
 .konm{font:900 clamp(24px,7vw,44px)/1.2 "Noto Sans TC",sans-serif;color:#141414;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-top:4px}
 .artbox{position:relative;width:100%;height:100%;min-height:0}
 .artbox .artfig,.artbox .vsfig{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;object-position:50% 100%}
+.korule{display:grid;gap:4px;justify-items:start;justify-self:center;width:min(92vw,640px);box-sizing:border-box;margin-top:calc(14px + env(safe-area-inset-top));padding:12px 16px;background:#EDEFF1;border-radius:14px;color:#141414;font:700 clamp(15px,4.3vw,22px)/1.45 "Noto Sans TC",sans-serif;opacity:0}
+.korule b{font-weight:900;font-size:1.08em;color:#0b2f86}.korule span{padding-left:1em;text-indent:-1em}
+.endsplash.ko.s0 .korule{opacity:1;animation:konm .35s 1s both}
 .kobot{background:#000;color:#fff;display:grid;place-items:center;padding:clamp(22px,6vh,56px) 4vw calc(clamp(22px,6vh,56px) + env(safe-area-inset-bottom))}
 .koword{font:900 clamp(44px,min(15vw,12vh),150px)/1 "Noto Sans TC",sans-serif;letter-spacing:.04em;animation:espop .45s .3s both cubic-bezier(.2,1.6,.4,1)}
 @keyframes kopin{from{transform:translateY(30px);opacity:0}}
@@ -7241,10 +7244,12 @@ const artBox=(k,P,i)=>`<div class="artbox" data-k="${k}" data-p="${P}" data-i="$
 // 比賽開始 page: a tap after 1 s, or 3.2 s, goes on to the first question
 function kickoffSplash(done){ const ov=document.createElement("div"); ov.className="endsplash ko"; ov.setAttribute("role","status");
   const who=S.duo?[0,1]:[-1], nm=P=>esc(P<0?(S.name||L3("你","You","あなた")):duoName(P));
-  ov.innerHTML=`<div class="kotop n${who.length}">${who.map(P=>`<div class="kop">${artBox("bust",P)}<b class="konm">${nm(P)}</b></div>`).join("")}</div><div class="kobot"><b class="koword">${L3("比賽開始！","Kick-off!","キックオフ！")}</b></div>`;
+  const rules=S.duo?[L3("二人輪流答題，答對可射門、射進得１分","Take turns answering. Right: you get a shot, score it for 1 point.","2人で交互に解答。正解でシュート、決めれば1点"),L3("答錯則守門，若沒守住、則讓對手得１分","Wrong: you go in goal. If it goes in, your opponent gets 1 point.","不正解ならキーパー。決められたら相手に1点")]
+    :[L3("進行10題考驗，答對就射門、答錯則守門","10 questions. Right: you take a shot. Wrong: you go in goal.","全10問。正解ならシュート、不正解ならキーパー"),L3("累積答對／答錯多題，可直接得／失１分","Pile up right / wrong answers to win / lose 1 point straight away.","正解／不正解が重なると、そのまま1点獲得／失点")];
+  ov.innerHTML=`<div class="korule"><b>${L3("《遊戲規則》","Game rules","《ゲームルール》")}</b>${rules.map((t,j)=>`<span>${"ab"[j]}. ${t}</span>`).join("")}</div><div class="kotop n${who.length}">${who.map(P=>`<div class="kop">${artBox("bust",P)}<b class="konm">${nm(P)}</b></div>`).join("")}</div><div class="kobot"><b class="koword">${L3("比賽開始！","Kick-off!","キックオフ！")}</b></div>`;
   document.body.appendChild(ov); let gone=false, stop=()=>{};
   const end=()=>{ if(gone) return; gone=true; stop(); ov.remove(); done(); };
-  stop=artSeq(ov,artFill(ov),end,[1000,2000,4000]); }
+  stop=artSeq(ov,artFill(ov),end,[2000,3000,8000]); }
 // result page: winner (solo: the player) in a random action from their hairstyle sheet; a draw shows the busts
 function resHTML(sc,names,w,duo){ const pi=S.artPose!=null?S.artPose:Math.floor(Math.random()*10);
   const top=w>=0||!duo?`<div class="rstop">${artBox("pose",duo?w:-1,pi)}</div>`
@@ -8190,7 +8195,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r35t・2026/12/20";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r35v・2026/12/21";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
