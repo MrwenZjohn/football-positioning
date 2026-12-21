@@ -7256,14 +7256,12 @@ const artBox=(k,P,i)=>`<div class="artbox" data-k="${k}" data-p="${P}" data-i="$
 // 比賽開始 page: a tap after 1 s, or 3.2 s, goes on to the first question
 function kickoffSplash(done){ const ov=document.createElement("div"); ov.className="endsplash ko"; ov.setAttribute("role","status");
   const who=S.duo?[0,1]:[-1], nm=P=>esc(P<0?(S.name||L3("你","You","あなた")):duoName(P));
-  const RD=[L3("輪流在不同情境，從A／B／C／D選一個跑位","Take turns: for each situation, pick one run, A, B, C or D.","交互に出る場面ごとに、A／B／C／Dから動き方を1つ選ぶ"),
-      L3("答對就射門，你射進就得１分；\n答錯就守門，若沒守下、對手得１分","Right: you shoot, and score for 1 point.\nWrong: you go in goal; if it goes in, the opponent gets 1 point.","正解ならシュート、決めれば1点。\n不正解ならキーパー、止められなければ相手に1点"),
-      L3("完成全部題目，比賽即結束、宣告結果","When all the questions are done, the match ends and the result is announced.","全問終わったら試合終了、結果発表")],
-    RS=[L3("給你不同情境，從A／B／C／D選一個跑位","For each situation, pick one run: A, B, C or D.","場面ごとに、A／B／C／Dから動き方を1つ選ぶ"),
-      L3("答對就射門，你射進就得１分；\n答錯就守門，若沒守下、對手得１分","Right: you shoot, and score for 1 point.\nWrong: you go in goal; if it goes in, the opponent gets 1 point.","正解ならシュート、決めれば1点。\n不正解ならキーパー、止められなければ相手に1点"),
-      L3("累積答對／錯多題時，會直接得／失分","Pile up right / wrong answers and you win / lose a point straight away.","正解／不正解が重なると、そのまま得点／失点になる"),
-      L3("完成全部題目，比賽即結束、宣告結果","When all the questions are done, the match ends and the result is announced.","全問終わったら試合終了、結果発表")];
-  ov.innerHTML=`<div class="korule"><b>${L3("《遊戲規則》","Game rules","《ゲームルール》")}</b><div class="krs">${[RD,RS].map((L,k)=>`<div class="krl${(k===0)===!!S.duo?"":" off"}"${(k===0)===!!S.duo?"":' aria-hidden="true"'}>${L.map((t,j)=>`<span><i>${j+1}</i><em>${t}</em></span>`).join("")}</div>`).join("")}</div></div><div class="kotop n${who.length}">${who.map(P=>`<div class="kop">${artBox("bust",P)}<b class="konm">${nm(P)}</b></div>`).join("")}</div><div class="kobot"><b class="koword">${L3("球員進場就緒","Players ready","選手入場完了")}</b><button type="button" class="kogo" tabindex="-1">${L3("按下即比賽開始！","Tap to kick off!","押してキックオフ！")}</button></div>`;
+  const RD=[L3("輪流在不同情境 從A /B /C /D選出最佳答案","Take turns: in each situation, pick the best answer, A / B / C / D.","交互に出る場面ごとに、A／B／C／Dから最善の答えを選ぶ"),
+      L3("答對就射門，你射進就得 1分；\n答錯就守門，若沒守下、對手得 1分","Right: you shoot, and score for 1 point.\nWrong: you go in goal; if it goes in, the opponent gets 1 point.","正解ならシュート、決めれば1点。\n不正解ならキーパー、止められなければ相手に1点")],
+    RS=[L3("給10個情境 從A /B /C /D選出最佳答案","10 situations: pick the best answer, A / B / C / D.","10の場面で、A／B／C／Dから最善の答えを選ぶ"),
+      L3("答對就射門，你射進就得１分；\n答錯就守門，若沒守下、對手得 1分","Right: you shoot, and score for 1 point.\nWrong: you go in goal; if it goes in, the opponent gets 1 point.","正解ならシュート、決めれば1点。\n不正解ならキーパー、止められなければ相手に1点"),
+      L3("累積答對／錯多題時，會直接得／失分","Pile up right / wrong answers and you win / lose a point straight away.","正解／不正解が重なると、そのまま得点／失点になる")];
+  ov.innerHTML=`<div class="korule"><b>${L3("《比賽規則》","Match rules","《試合のルール》")}</b><div class="krs">${[RD,RS].map((L,k)=>`<div class="krl${(k===0)===!!S.duo?"":" off"}"${(k===0)===!!S.duo?"":' aria-hidden="true"'}>${L.map((t,j)=>`<span><i>${j+1}</i><em>${t}</em></span>`).join("")}</div>`).join("")}</div></div><div class="kotop n${who.length}">${who.map(P=>`<div class="kop">${artBox("bust",P)}<b class="konm">${nm(P)}</b></div>`).join("")}</div><div class="kobot"><b class="koword">${L3("球員進場就緒","Players ready","選手入場完了")}</b><button type="button" class="kogo" tabindex="-1">${L3("按下即比賽開始！","Tap to kick off!","押してキックオフ！")}</button></div>`;
   document.body.appendChild(ov); { const kr=ov.querySelector(".korule"), kt=ov.querySelector(".kotop"); if(kr&&kt) kt.style.paddingTop=Math.ceil(kr.getBoundingClientRect().bottom+8)+"px"; }
   let gone=false; const go=ov.querySelector(".kogo"), tm=[];
   const end=()=>{ if(gone||!ov.classList.contains("s2")) return; gone=true; tm.forEach(clearTimeout); ov.remove(); done(); };
@@ -8216,7 +8214,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r36b・2026/12/21";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r36c・2026/12/21";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
