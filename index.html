@@ -29,6 +29,7 @@
 body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:15px;line-height:1.7;
   padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:24px 48px}
 .wrap{max-width:1080px;margin:0 auto}
+@media (max-width:640px){ body{margin:0;padding-left:max(8px,env(safe-area-inset-left,0px));padding-right:max(8px,env(safe-area-inset-right,0px))} .pitchbox{margin-inline:calc(-1 * max(8px, env(safe-area-inset-left, 0px)))!important} }
 h1,h2,h3{text-wrap:balance;margin:0;line-height:1.25}
 p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
@@ -256,7 +257,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--card);outline
 .rv .txt{font-size:16px!important}.rv .hd b{font-size:16.5px!important}.principle{font-size:15px!important}
 .rvwhy,.rvwhyp,.rvrow .rpt-btn{font-size:16px!important}
 .rptx button#fbopen{font-size:17px!important}
-.sheet-head .eyebrow{font-size:18px!important;font-weight:700}.mbox .mhead .eyebrow{font-size:16px!important}.mbox .mres{font-size:16.5px!important}.mrow{font-size:17px}.mrow b{font-size:44px!important}.mst{font-size:16.5px!important}
+.sheet-head .eyebrow{font-size:18px!important;font-weight:700}.opt{font-size:17.5px!important;line-height:1.5}.opt .k{font-size:16px!important;width:30px;height:30px}
+.korule{font-size:clamp(15.5px,4.5vw,25px)!important}
+.mbox .mhead .eyebrow{font-size:16px!important}.mbox .mres{font-size:16.5px!important}.mrow{font-size:17px}.mrow b{font-size:44px!important}.mst{font-size:16.5px!important}
 .quote p{font-size:18px!important}.quote .en,.quote cite{font-size:16px!important}:root[lang="en"] .quote .en{font-size:18px!important}
 .sharelead{font-size:16.5px!important;line-height:1.6}
 .againrow .btn{font-size:16.5px!important}
@@ -8309,7 +8312,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r36n・2026/12/23";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r36p・2026/12/23";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
