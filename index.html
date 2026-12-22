@@ -238,7 +238,10 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--card);outline
 #rptout{width:100%;box-sizing:border-box;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:13px/1.55 ui-monospace,Menlo,Consolas,monospace;resize:vertical}
 #rptbox p{font-size:15px;line-height:1.6;color:var(--muted);text-align:center;margin:0;padding:0 6px;overflow-wrap:anywhere}
 .rptx button{background:none;border:0;color:var(--muted);font:inherit;font-size:15.5px;font-weight:700;text-decoration:underline;min-height:44px;padding:0 10px;cursor:pointer}
-.rptx span{font-size:14px;color:var(--muted);text-align:center}.rptx[hidden]{display:none}
+.rptx span{font-size:14px;color:var(--muted);text-align:center}
+#fbbox{width:100%;max-width:640px;display:flex;flex-direction:column;gap:8px;margin-top:6px}#fbbox[hidden]{display:none}
+#fbin{width:100%;box-sizing:border-box;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--surface);color:var(--ink);font:inherit;font-size:16px;line-height:1.55;resize:vertical}
+#fbbox .rpt-act button{font-size:15px;text-decoration:none;font-weight:700;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--line);background:none;color:var(--ink)}#fbbox .rpt-act .send{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}#fbmsg{font-size:15px!important;color:var(--ok)!important;font-weight:700}.rptx[hidden]{display:none}
 .rptx button.shine{position:relative;overflow:hidden;text-decoration:none;color:#1d1a0c;background:linear-gradient(135deg,#FFE45C,#F2C230);border-radius:14px;padding:10px 18px;line-height:1.4;max-width:100%;box-shadow:0 0 0 0 rgba(242,194,48,.7);animation:rptglow 1.6s ease-in-out infinite}
 .rptx button.shine::after{content:"";position:absolute;top:-20%;left:-60%;width:40%;height:140%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.85),transparent);transform:skewX(-20deg);animation:rptsweep 2.2s ease-in-out infinite}
 @keyframes rptglow{0%,100%{box-shadow:0 0 0 0 rgba(242,194,48,.65)}50%{box-shadow:0 0 0 9px rgba(242,194,48,0)}}
@@ -518,7 +521,7 @@ p.timeopt.duo{display:block}
 .demo-note{font-size:15px;font-weight:700;line-height:1.55;color:var(--ink);margin:0 0 8px;padding:8px 12px;border-left:4px solid var(--card);background:var(--surface);border-radius:0 10px 10px 0}
 /* message box to the designer */
 .guest{margin:40px auto 8px;padding:18px 0 0;border-top:1.5px solid var(--line);display:flex;flex-direction:column;gap:10px;max-width:640px}
-.guest-note{font-size:13px;color:var(--muted);margin:0;line-height:1.6}
+.guest-note{font-size:15px;color:var(--muted);margin:0;line-height:1.65}
 .guest-note a{color:var(--accent);font-weight:700}
 .guest textarea{font:inherit;font-size:16px;line-height:1.55;padding:11px 14px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);width:100%;resize:vertical;min-height:88px}
 .guest textarea:focus{outline:3px solid color-mix(in srgb,var(--accent) 40%,transparent);border-color:var(--accent)}
@@ -7148,7 +7151,7 @@ function rptText(){ const all=rptLoad(), bank=Object.values(BANK).flat(), p2=n=>
       `   回報時間：${fmtT(r.reportedAt)}　比賽編號：${r.matchId}${r.matchId===S.matchId?"（本場）":""}`); });
   return L.join("\n"); }
 // the end-of-match "gather" button only exists while this match has a saved report
-function rptGate(){ const x=document.querySelector(".rptx"); if(!x) return; const has=!!S.matchId&&rptLoad().some(r=>r.matchId===S.matchId);
+function rptGate(){ return; const x=document.querySelector(".rptx"); if(!x) return; const has=!!S.matchId&&rptLoad().some(r=>r.matchId===S.matchId);
   x.hidden=!has; if(!has){ const b=document.getElementById("rptbox"); if(b) b.hidden=true; } }
 function rptExport(){ const box=document.getElementById("rptbox"), out=document.getElementById("rptout"), msg=document.getElementById("rptexpmsg");
   out.value=rptText(); box.hidden=false; msg.textContent=L3("已整理好，請按下方「複製全部文字」。","Done. Press \"Copy all text\" below.","まとめました。下の「全文をコピー」を押してください。"); }
@@ -7156,7 +7159,14 @@ function rptCopy(){ const o=document.getElementById("rptout"), msg=document.getE
   copyText(o.value).then(()=>{ msg.textContent=L3("已複製，貼到 LINE 或 email 傳給我即可。","Copied. Paste it into LINE or an email.","コピーしました。LINE かメールに貼り付けてください。"); },
     ()=>{ o.focus(); o.select(); msg.textContent=L3("文字已全選，請長按或按 Ctrl+C 複製。","Text selected: long-press or press Ctrl+C to copy.","全文を選択しました。長押しか Ctrl+C でコピーしてください。"); }); }
 document.addEventListener("click",e=>{
-  if(e.target.closest&&e.target.closest("#rptexp")){ rptExport(); return; }
+  const fb=e.target.closest&&e.target.closest("#fbopen,.rptx [data-f]");
+  if(fb){ const box=document.getElementById("fbbox"), inp=document.getElementById("fbin"), msg=document.getElementById("fbmsg"), op=document.getElementById("fbopen");
+    const shut=()=>{ box.hidden=true; op.setAttribute("aria-expanded","false"); };
+    if(fb.id==="fbopen"){ if(box.hidden){ box.hidden=false; op.setAttribute("aria-expanded","true"); msg.textContent=""; inp.focus(); } else shut(); return; }
+    if(fb.dataset.f==="cancel"){ shut(); return; }
+    const t=inp.value.trim(); if(!t){ msg.textContent=L3("請先寫下想說的話。","Please write something first.","先に内容を入力してください。"); inp.focus(); return; }
+    statsSend({type:"report",qid:"（整體意見）",tag:"整體意見",comment:t.slice(0,200),pick:"",ans:""});
+    inp.value=""; shut(); msg.textContent=L3("已儲存並告訴遊戲作者，謝謝！","Saved and sent to the game's author. Thank you!","保存して作者に伝えました。ありがとう！"); return; }
   if(e.target.closest&&e.target.closest("#rptcopy")){ rptCopy(); return; }
   const b=e.target.closest&&e.target.closest(".rpt [data-r]"); if(!b) return;
   const w=b.closest(".rpt"), ctx=RPT_CTX[w.dataset.rid], pan=w.querySelector(".rpt-pan"), btn=w.querySelector(".rpt-btn"); if(!ctx) return;
@@ -8041,9 +8051,9 @@ function renderResult(){
     <div class="sec-h rv-h"><h2>逐題回顧</h2><span class="eyebrow">圖中白線是正解，紅線是你選錯的</span></div>
     <div class="reviews" style="${pitchVars()}">${reviews}</div>
     <div class="endrow">${againRow}</div>
-    <div class="rptx" data-nt${S.matchId&&rptLoad().some(r=>r.matchId===S.matchId)?"":" hidden"}><button type="button" id="rptexp" class="shine">${L3("我有指出某些答案怪怪的，請幫忙整理成純文字內容","I flagged some answers: turn my notes into plain text","気になった答えをテキストにまとめる")}</button><span id="rptexpmsg" role="status"></span>
-      <div id="rptbox" hidden><textarea id="rptout" rows="9" readonly></textarea><button type="button" class="btn ghost" id="rptcopy">${L3("複製全部文字","Copy all text","全文をコピー")}</button>
-      <p>${L3("請把複製的文字透過 LINE 或 email 傳到 mrwenz@gmail.com，感謝～","Please paste the copied text into LINE or an email to mrwenz@gmail.com. Thanks!","コピーした文章を LINE かメールで mrwenz@gmail.com に送ってください。ありがとう！")}</p></div></div>
+    <div class="rptx" data-nt><button type="button" id="fbopen" class="shine" aria-expanded="false" aria-controls="fbbox">${L3("我還有意見想回饋給遊戲作者","I have more feedback for the game's author","作者に伝えたい意見があります")}</button>
+      <div id="fbbox" hidden><textarea id="fbin" rows="4" maxlength="200" placeholder="${L3("想說的話、建議，或覺得哪裡怪怪的…（最多 200 字）","Ideas, suggestions, anything that felt off… (up to 200 characters)","感想・提案・気になったことなど（200字まで）")}"></textarea>
+      <div class="rpt-act"><button type="button" data-f="cancel">${L3("取消","Cancel","キャンセル")}</button><button type="button" class="send" data-f="send">${L3("儲存、告訴遊戲作者","Save & tell the game's author","保存して作者に伝える")}</button></div></div><span id="fbmsg" role="status"></span></div>
   </section>
   ${otHTML()}${guestHTML()}`;
   const acts={again:()=>go(()=>start(S.lv.id)), lvl:()=>go(renderLevels), home:()=>go(renderPositions), fmt:()=>go(renderIntro), solo:()=>{ S.mode="solo"; S.duo=null; go(renderIntro); }, mode:()=>{ S.mode=null; S.duo=null; go(renderIntro); }, top:()=>{ S.mode=null; S.duo=null; go(()=>{ renderIntro(); window.scrollTo(0,0); }); }};
@@ -8223,7 +8233,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r36f・2026/12/22";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r36g・2026/12/22";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
@@ -8355,7 +8365,7 @@ document.addEventListener("click",e=>{ const t=e.target.closest("[data-ottab]");
 document.addEventListener("click",e=>{ const b=e.target.closest("[data-ot]"); if(!b) return; const p=b.closest(".otbox").querySelector(".otpanel"), open=p.hidden; p.hidden=!open; b.setAttribute("aria-expanded",open); b.classList.toggle("on",open); if(open) p.scrollIntoView({behavior:RM()?"auto":"smooth",block:"nearest"}); });
 function guestHTML(){
   return `<footer class="guest" data-nt>
-    <p class="guest-note">${L3("此遊戲為MrwenZ設計為個人學習使用、用以精進足球技術。題目可能因各球隊體系或戰術而有不同答案，如對於答案有不同見解，歡迎在遊戲中直接回饋給我，或email至 ","This game was made by MrwenZ for personal learning, to sharpen football skills. Some questions may have other answers depending on a team's system or tactics. If you see an answer differently, tell me right in the game, or e-mail ","このゲームはMrwenZが個人の学習とサッカー上達のために制作しました。チームの戦術によって答えが変わる問題もあります。違う考えがあれば、ゲーム内で直接伝えるか、")}<a href="mailto:${DESIGNER_MAIL}">${DESIGNER_MAIL}</a>${L3("。為了持續優化，本遊戲會匿名紀錄作答結果與題目回報。",". To keep improving, the game records answers and question reports anonymously."," までメールでどうぞ。改善のため、回答と問題への報告を匿名で記録しています。")}<span class="gver">${L3("（版本 ","(version ","（バージョン ")+GAME_VER.replace("・",L3("，",", ","、"))+L3("）",")","）")}</span></p>
+    <p class="guest-note">${L3("此遊戲為MrwenZ設計為個人學習精進足球。可能因各球隊體系或戰術而有更好答案，若見解不同可於遊戲中回饋給我，或寄至 ","Made by MrwenZ for personal learning, to get better at football. A team's system or tactics may suggest a better answer; if you see it differently, tell me in the game or write to ","MrwenZが個人の学習とサッカー上達のために制作。チームの戦術によってはより良い答えもあります。違う考えがあればゲーム内で伝えるか、")}<a href="mailto:${DESIGNER_MAIL}">${DESIGNER_MAIL}</a>${L3("。為持續優化遊戲，將紀錄作答過程。",". To keep improving the game, answers are recorded."," までどうぞ。改善のため、回答の過程を記録します。")}<span class="gver">${(([v,d])=>L3(`（目前版本 ${v}，${d||""}更新）`,`(current version ${v}, updated ${d||""})`,`（現在のバージョン ${v}、${d||""}更新）`))(GAME_VER.split("・"))}</span></p>
     <div class="guest-row"><button class="btn ghost" id="gbcopy">${L3("複製信箱","Copy e-mail address","アドレスをコピー")}</button></div>
     <p class="guest-msg" id="gbstatus" role="status"></p>
   </footer>`;
