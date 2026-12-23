@@ -7044,7 +7044,7 @@ function renderIntro(){
   ${otHTML()}${guestHTML()}`;
   placeLang(); avPlaceName(); wireAv();
   app.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ S.mode=b.dataset.mode; const y=window.scrollY; renderIntro(); window.scrollTo(0,y);
-    const st2=app.querySelectorAll(".sec-h")[1]; if(st2) window.scrollTo({top:st2.getBoundingClientRect().top+window.scrollY-12,behavior:"smooth"}); });
+    introScrollTo(document.getElementById("avbox")); });
   const df=document.getElementById("duoform");
   if(df){ const ins=[0,1].map(P=>document.getElementById("pname"+"AB"[P]));
     const saveDuo=()=>{ ins.forEach((i,P)=>{ if(i){ S.duoNames[P]=i.value.trim().slice(0,12); i.value=S.duoNames[P]; } saveNum("pnum"+"AB"[P],S.duoAv[P]); });
@@ -7964,8 +7964,8 @@ function wireAv(){ const box=document.getElementById("avbox"); if(!box) return;
     if(b.id==="avok"){ avSave(); S.avStep=0;
       if(S.mode==="duo"){ S.avDoneD[S.avEd|0]=true; const st=duoStage();
         // A done -> B's name and look next; both done -> on to the format choice
-        introAgain(st===1?"#duoform":".picks",st===1?"#pnameB":null); return; }
-      S.avDone0=true; rerenderAv(); const nb=document.getElementById("avbox"), s2=nb.nextElementSibling; (s2||nb).scrollIntoView({behavior:"smooth",block:"start"}); return; }
+        if(st===1) introAgain("#duoform","#pnameB"); else { renderIntro(); introStep2(); } return; }
+      S.avDone0=true; rerenderAv(); introStep2(); return; }
     const k=b.dataset.k; if(!k) return; const a=avTarget(); a[k]=k==="g"?b.dataset.v:+b.dataset.v;
     rerenderAv(`[data-k="${k}"][data-v="${b.dataset.v}"]`); };
   // keep the names shown in the editor in step with the name boxes
@@ -7975,6 +7975,8 @@ function wireAv(){ const box=document.getElementById("avbox"); if(!box) return;
       const h3=document.querySelector("#avbox:not(.done) .avhead h3"); if(h3&&S.mode==="duo") h3.textContent=L3(`${duoName(S.avEd|0)} 設定遊戲角色`,`${duoName(S.avEd|0)}: set up your player`,`${duoName(S.avEd|0)}：キャラクター設定`); },0);
     f.addEventListener("submit",up); f.addEventListener("change",up); } }
 // redraw the start page in place (two-player setup moves from A to B), then bring the next part into view
+function introScrollTo(el){ if(el) window.scrollTo({top:el.getBoundingClientRect().top+window.scrollY-12,behavior:"smooth"}); }
+function introStep2(){ introScrollTo(document.querySelectorAll("#app .sec-h")[1]); }
 function introAgain(sel,focusSel){ renderIntro(); const t=sel&&document.querySelector(sel); if(t) t.scrollIntoView({behavior:"smooth",block:"start"});
   if(focusSel){ const i=document.querySelector(focusSel); if(i) setTimeout(()=>i.focus({preventScroll:true}),350); } }
 // keeper glove, palm/back view, fingers up; d=1 thumb on the right, d=-1 on the left
@@ -8363,7 +8365,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r36w・2026/12/24";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r36x・2026/12/24";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
