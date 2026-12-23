@@ -279,6 +279,12 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--card);outline
   :root[lang="en"] .hint.lookpic{text-orientation:mixed}
   .hint.lookpic.gone{opacity:0}
 }
+.legend span{white-space:nowrap;flex:none}
+@media (max-width:820px){
+  .level{grid-template-columns:24px minmax(0,1fr)!important;gap:10px!important;padding:14px 14px 14px 12px!important}
+  .level .lv{font-size:28px}
+  .level .specs{flex-direction:row!important;align-items:center!important;flex-wrap:wrap;gap:4px 16px!important;margin-top:-4px}
+}
 .mbox .mhead .eyebrow{font-size:16px!important}.mbox .mres{font-size:16.5px!important}.mrow{font-size:17px}.mrow b{font-size:44px!important}.mst{font-size:16.5px!important}
 .quote p{font-size:18px!important}.quote .en,.quote cite{font-size:16px!important}:root[lang="en"] .quote .en{font-size:18px!important}
 .sharelead{font-size:16.5px!important;line-height:1.6}
@@ -7005,7 +7011,7 @@ function shotTick(now){
       r._set=r._pos; r.scrollLeft=r._pos; r._was=0;
     } else { r._was=1; if(!r._down&&now>(r._hold||0)-1200){ if(r.scrollLeft<u*0.5){ r._set=r.scrollLeft+u; r.scrollLeft=r._set; } else if(r.scrollLeft>=2*u){ r._set=r.scrollLeft-u; r.scrollLeft=r._set; } } }
   }
-  const lp=document.querySelector(".lookpic"); if(lp){ const pb=document.querySelector(".pitchbox"); lp.classList.toggle("gone",!!pb&&pb.getBoundingClientRect().top<innerHeight*0.6); }
+  const lp=document.querySelector(".lookpic"); if(lp){ const pb=document.querySelector(".pitchbox"); lp.classList.toggle("gone",!!pb&&pb.getBoundingClientRect().top<innerHeight*0.82); }
   shotTick.l=now; requestAnimationFrame(shotTick);
 }
 requestAnimationFrame(shotTick);
@@ -7038,7 +7044,7 @@ function renderIntro(){
   ${otHTML()}${guestHTML()}`;
   placeLang(); avPlaceName(); wireAv();
   app.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ S.mode=b.dataset.mode; const y=window.scrollY; renderIntro(); window.scrollTo(0,y);
-    const f=document.getElementById(S.mode==="duo"?"duoform":"nameform"); if(f) f.scrollIntoView({behavior:"smooth",block:"center"}); });
+    const st2=app.querySelectorAll(".sec-h")[1]; if(st2) window.scrollTo({top:st2.getBoundingClientRect().top+window.scrollY-12,behavior:"smooth"}); });
   const df=document.getElementById("duoform");
   if(df){ const ins=[0,1].map(P=>document.getElementById("pname"+"AB"[P]));
     const saveDuo=()=>{ ins.forEach((i,P)=>{ if(i){ S.duoNames[P]=i.value.trim().slice(0,12); i.value=S.duoNames[P]; } saveNum("pnum"+"AB"[P],S.duoAv[P]); });
@@ -8357,7 +8363,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r36v・2026/12/24";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r36w・2026/12/24";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
