@@ -285,6 +285,13 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--card);outline
   .level .lv{font-size:28px}
   .level .specs{flex-direction:row!important;align-items:center!important;flex-wrap:wrap;gap:4px 16px!important;margin-top:-4px}
 }
+@media (max-width:820px){
+  .picks{gap:10px!important}
+  .pick{padding:14px!important;gap:6px!important}
+}
+.rvrow .rpt-btn{margin-left:auto!important}
+.rv-h{margin-top:40px!important;margin-bottom:0!important}
+.rv-h+.reviews{padding-top:10px!important}
 .mbox .mhead .eyebrow{font-size:16px!important}.mbox .mres{font-size:16.5px!important}.mrow{font-size:17px}.mrow b{font-size:44px!important}.mst{font-size:16.5px!important}
 .quote p{font-size:18px!important}.quote .en,.quote cite{font-size:16px!important}:root[lang="en"] .quote .en{font-size:18px!important}
 .sharelead{font-size:16.5px!important;line-height:1.6}
@@ -7257,12 +7264,12 @@ function rptHTML(q,pick,P,short){ if(!S.matchId||!q||!q.id) return "";
     <input class="rpt-in" type="text" maxlength="120" enterkeyhint="done" placeholder="${L3("想補充一句話嗎？（可不填）","Want to add a line? (optional)","ひとこと補足しますか？（任意）")}">
     <div class="rpt-act"><button type="button" data-r="cancel">${L3("取消","Cancel","キャンセル")}</button><button type="button" class="send" data-r="send">${L3("儲存、告訴遊戲作者","Save & tell the game's author","保存して作者に伝える")}</button></div></div>
     <span class="rpt-msg" role="status"></span></div>`; }
-function rptBtnText(done,short){ return done?L3("已儲存 ✓","Saved ✓","保存済み ✓"):short?`<span class="q" aria-hidden="true">?</span>${L3("我有不同的答案","I have a different answer","別の答えがあります")}`:`<span class="q" aria-hidden="true">?</span>${L3("這題答案怪怪的，我有不同看法","I see this answer differently","この答え、別の考えがあります")}`; }
+function rptBtnText(done,short){ return done?L3("已儲存 ✓","Saved ✓","保存済み ✓"):short?`<span class="q" aria-hidden="true">?</span>${L3("我想提出其他答案","I'd suggest another answer","別の答えを提案したい")}`:`<span class="q" aria-hidden="true">?</span>${L3("我覺得答案怪怪的，有不同看法","This answer seems off to me","この答え、おかしいと思う")}`; }
 function rptMsg(w,m){ const s=w.querySelector(".rpt-msg"); s.textContent=m; clearTimeout(w._mt); w._mt=setTimeout(()=>{ s.textContent=""; },1500); }
 // plain text of every report in this browser (newest first); a question reported 3+ times here is marked for review
 function rptText(){ const all=rptLoad(), bank=Object.values(BANK).flat(), p2=n=>String(n).padStart(2,"0");
   const fmtT=iso=>{ const d=new Date(iso); return isNaN(d)?String(iso||""):`${d.getFullYear()}/${p2(d.getMonth()+1)}/${p2(d.getDate())} ${p2(d.getHours())}:${p2(d.getMinutes())}`; };
-  const L=["足球跑位對決｜「這題答案怪怪的，我有不同看法」回報", `整理時間：${fmtT(new Date().toISOString())}　共 ${all.length} 筆${S.matchId?`（本場 ${all.filter(r=>r.matchId===S.matchId).length} 筆）`:""}`];
+  const L=["足球跑位對決｜「我覺得答案怪怪的，有不同看法」回報", `整理時間：${fmtT(new Date().toISOString())}　共 ${all.length} 筆${S.matchId?`（本場 ${all.filter(r=>r.matchId===S.matchId).length} 筆）`:""}`];
   if(!all.length){ L.push("","這個瀏覽器還沒有任何回報。"); return L.join("\n"); }
   all.slice().reverse().forEach((r,i)=>{ const q=bank.find(x=>x.id===r.questionId), n=all.filter(x=>x.questionId===r.questionId).length;
     L.push("", `${i+1}. ${r.questionId}${q?`〔${q.title}〕`:""}${n>=3?`　⚠ 需人工審查（這個瀏覽器已回報 ${n} 次）`:""}`,
@@ -7542,6 +7549,10 @@ function miniGame(kind,done){
   document.body.appendChild(ov); document.body.classList.add("pkopen");
   let lastMsg=""; const $=s=>ov.querySelector(s), el=id=>ov.querySelector("#"+id), msg=t=>{ lastMsg=t; $(".pkmsg").textContent=t; };
   const btns=[...ov.querySelectorAll("[data-d]")];
+  let pre=null, preKd=null; if(!shoot){ const prePick=d=>{ pre=d; btns.forEach(x=>x.classList.toggle("on",x.dataset.d===d)); };
+    btns.forEach(b=>{ b.disabled=false; b.onpointerdown=e=>{ if(e.button>0) return; e.preventDefault(); prePick(b.dataset.d); }; b.onclick=()=>prePick(b.dataset.d); });
+    const PK={q:"UL",w:"UC",e:"UR",z:"DL",x:"DC",s:"DC",c:"DR","7":"UL","8":"UC","9":"UR","1":"DL","2":"DC","5":"DC","3":"DR"};
+    preKd=ev=>{ const v=PK[(ev.key||"").toLowerCase()]; if(v){ ev.preventDefault(); prePick(v); } }; document.addEventListener("keydown",preKd,true); }
   const tf=(id,s)=>el(id).setAttribute("transform",s);
   (async()=>{
     await sleep(450);
@@ -7642,6 +7653,7 @@ function miniGame(kind,done){
         else { const v=KK[(ev.key||"").toLowerCase()]; if(v){ ev.preventDefault(); end(v); } } };
       document.addEventListener("keydown",kd,true); btns.forEach(b=>{ b.onpointerdown=e=>{ if(e.button>0) return; e.preventDefault(); end(b.dataset.d); }; b.onclick=()=>end(b.dataset.d); });
       const tick=()=>{ if(fin) return; if(shoot) kpStep(performance.now()); const left=Math.max(0,T-(performance.now()-t0)); bar.style.transform="scaleX("+(left/T).toFixed(4)+")"; const tx=(left/1000).toFixed(1); if(num.textContent!==tx) num.textContent=tx; const lo=left<T*.4; if(lo!==ov.classList.contains("low")) ov.classList.toggle("low",lo); if(left<=0) end("T"); else requestAnimationFrame(tick); };
+      if(preKd){ document.removeEventListener("keydown",preKd,true); preKd=null; } if(pre){ end(pre); return; }
       requestAnimationFrame(tick); setTimeout(()=>end("T"),T+80); });
     btns.forEach(b=>{ b.disabled=true; b.classList.toggle("on",b.dataset.d===pick); });
     ov.classList.remove("frozen","low"); $(".pkfreeze").hidden=true;
@@ -8365,7 +8377,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r36x・2026/12/24";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r37a・2026/12/24";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
