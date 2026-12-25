@@ -298,6 +298,9 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--card);outline
   .side{gap:10px!important}
   .side .box{padding:14px!important}
 }
+.namemsg.need,.duomsg.need,#duomsg.need{color:var(--bad)!important}
+input.need{border-color:var(--bad)!important;box-shadow:0 0 0 3px rgba(214,48,49,.18)!important}
+.avneed{margin:8px 0 0;color:var(--bad);font-weight:800;font-size:15px;text-align:center}
 .mbox .mhead .eyebrow{font-size:16px!important}.mbox .mres{font-size:16.5px!important}.mrow{font-size:17px}.mrow b{font-size:44px!important}.mst{font-size:16.5px!important}
 .quote p{font-size:18px!important}.quote .en,.quote cite{font-size:16px!important}:root[lang="en"] .quote .en{font-size:18px!important}
 .sharelead{font-size:16.5px!important;line-height:1.6}
@@ -7056,7 +7059,7 @@ function renderIntro(){
   <div class="picks">${cards}</div>`:""}
   ${otHTML()}${guestHTML()}`;
   placeLang(); avPlaceName(); wireAv();
-  app.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ S.mode=b.dataset.mode; const y=window.scrollY; renderIntro(); window.scrollTo(0,y);
+  app.querySelectorAll("[data-mode]").forEach(b=>b.onclick=()=>{ S.mode=b.dataset.mode; idReopen(); const y=window.scrollY; renderIntro(); window.scrollTo(0,y);
     introScrollTo(document.getElementById("avbox")); });
   const df=document.getElementById("duoform");
   if(df){ const ins=[0,1].map(P=>document.getElementById("pname"+"AB"[P]));
@@ -7079,7 +7082,7 @@ function renderIntro(){
   const pu=document.getElementById("pnum"); if(pu){ pu.onchange=saveName; pu.oninput=()=>{ pu.value=pu.value.replace(/\D/g,"").slice(0,2); document.getElementById("namemsg").textContent=""; }; }
   nm.onchange=saveName;
   nm.oninput=()=>{ document.getElementById("namemsg").textContent=""; }; }
-  app.querySelectorAll(".pick").forEach(b=>b.onclick=()=>go(()=>{ S.fmt=b.dataset.fmt; renderPositions(); }));
+  app.querySelectorAll(".pick").forEach(b=>b.onclick=()=>{ const m=idMissing(); if(m){ idReopen(); if(S.mode==="duo"||!S.avDone0){ renderIntro(); } const m2=idMissing(); if(m2) idNag(m2); return; } go(()=>{ S.fmt=b.dataset.fmt; renderPositions(); }); });
   wireGuest();
 }
 
@@ -7932,6 +7935,22 @@ function pitchVars(P){ const t=teamCols(P);
 const AV_CROP={hs:"-6 -10 132 116",ex:"28 46 64 46"};
 const AV_STEPS=[["g",["性別","Gender","性別"]],["sk",["膚色","Skin tone","肌の色"]],["hc",["髮色","Hair colour","髪の色"]],["hs",["髮型","Hairstyle","髪型"]],["ex",["表情","Expression","表情"]],["sh",["衣服顏色","Shirt colour","シャツの色"]]];
 function avTarget(){ return S.mode==="duo"?S.duoAv[S.avEd|0]:S.av; }
+// r37d: required name + shirt number. saved=true looks only at what is stored (no input boxes).
+function idMissing(saved){ const rd=id=>{ if(saved) return null; const i=document.getElementById(id); return i?i.value.trim():null; };
+  if(!saved) document.querySelectorAll("#pname,#pnum,#pnameA,#pnumA,#pnameB,#pnumB").forEach(i=>{ if(i.onchange) i.onchange(); });
+  if(S.mode==="duo"){ const ps=saved||duoStage()===2?[0,1]:[S.avEd|0];
+    for(const P of ps){ const x="AB"[P], n=rd("pname"+x); if(!(n!=null?n:(S.duoNames[P]||""))) return {P,id:"pname"+x};
+      const u=rd("pnum"+x); if(!String(u!=null?u:(S.duoAv[P].num||"")).replace(/\D/g,"")) return {P,id:"pnum"+x}; } return null; }
+  const n=rd("pname"); if(!(n!=null?n:(S.name||""))) return {P:-1,id:"pname"};
+  const u=rd("pnum"); if(!String(u!=null?u:(S.av.num||"")).replace(/\D/g,"")) return {P:-1,id:"pnum"}; return null; }
+function idNag(m){ const nm=m.id.startsWith("pname"), who=m.P<0?"":["A","B"][m.P];
+  const t=nm?(m.P<0?L3("請先輸入你的名字（必填）","Please enter your name first (required)","まず名前を入力してください（必須）"):L3(`請先輸入${who}玩家名字（必填）`,`Please enter Player ${who}'s name first (required)`,`まずプレイヤー${who}の名前を入力してください（必須）`))
+    :(m.P<0?L3("請先輸入你的背號（必填）","Please enter your shirt number first (required)","まず背番号を入力してください（必須）"):L3(`請先輸入${who}玩家背號（必填）`,`Please enter Player ${who}'s shirt number first (required)`,`まずプレイヤー${who}の背番号を入力してください（必須）`));
+  const box=document.getElementById(S.mode==="duo"?"duomsg":"namemsg"); if(box){ box.textContent="⚠ "+t; box.classList.add("need"); }
+  const ok=document.getElementById("avok"); if(ok){ let w=document.getElementById("avneed"); if(!w){ w=document.createElement("p"); w.id="avneed"; w.className="avneed"; ok.insertAdjacentElement("afterend",w); } w.textContent="⚠ "+t; }
+  const i=document.getElementById(m.id); if(i){ i.classList.add("need"); i.scrollIntoView({behavior:"smooth",block:"center"}); setTimeout(()=>i.focus({preventScroll:true}),350);
+    i.addEventListener("input",()=>{ i.classList.remove("need"); box&&box.classList.remove("need"); const w=document.getElementById("avneed"); if(w) w.remove(); },{once:true}); } }
+function idReopen(){ const m=idMissing(true); if(!m) return; if(S.mode==="duo"){ if(m.P===0) S.avDoneD[0]=false; if(!S.duoNames[1]||!S.duoAv[1].num) S.avDoneD[1]=false; S.avEd=S.avDoneD[0]?1:0; } else S.avDone0=false; }
 function duoStage(){ return !S.avDoneD[0]?0:!S.avDoneD[1]?1:2; }
 function avEditorHTML(){
   const duo=S.mode==="duo", st=duo?duoStage():0; if(duo&&st<2) S.avEd=st;
@@ -7979,7 +7998,7 @@ function wireAv(){ const box=document.getElementById("avbox"); if(!box) return;
       if(S.mode==="duo"){ S.avDoneD[p]=false; S.avEd=p; introAgain("#avbox"); return; }
       S.avDone0=false; rerenderAv(); document.getElementById("avbox").scrollIntoView({behavior:"smooth",block:"start"}); const pn=document.getElementById("pname"); if(pn) pn.focus({preventScroll:true}); return; }
     if(b.dataset.avstep!=null){ S.avStep=+b.dataset.avstep; rerenderAv(`[data-avstep="${S.avStep}"][role="tab"]`); avShowStep(); return; }
-    if(b.id==="avok"){ avSave(); S.avStep=0;
+    if(b.id==="avok"){ { const m=idMissing(); if(m){ idNag(m); return; } } avSave(); S.avStep=0;
       if(S.mode==="duo"){ S.avDoneD[S.avEd|0]=true; const st=duoStage();
         // A done -> B's name and look next; both done -> on to the format choice
         if(st===1) introAgain("#duoform","#pnameB"); else { renderIntro(); introStep2(); } return; }
@@ -8383,7 +8402,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r37c・2026/12/25";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r37d・2026/12/25";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
