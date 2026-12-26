@@ -301,6 +301,12 @@ button:focus-visible,summary:focus-visible{outline:3px solid var(--card);outline
 .namemsg.need,.duomsg.need,#duomsg.need{color:var(--bad)!important}
 input.need{border-color:var(--bad)!important;box-shadow:0 0 0 3px rgba(214,48,49,.18)!important}
 .avneed{margin:8px 0 0;color:var(--bad);font-weight:800;font-size:15px;text-align:center}
+.lbt>span[aria-hidden]{font-size:1.75em;line-height:.6;margin-left:4px;display:inline-block;transform:translateY(-1px)}
+.lbl li{grid-template-columns:1.4em minmax(0,1fr) auto auto!important;gap:5px!important;padding:6px 6px!important}
+.lbl .n{margin-left:-3px}
+.lbl b{font-size:15.5px!important}
+.lbl i{font-size:13.5px!important}
+.lbl em{font-size:12px!important;letter-spacing:-.2px}
 .mbox .mhead .eyebrow{font-size:16px!important}.mbox .mres{font-size:16.5px!important}.mrow{font-size:17px}.mrow b{font-size:44px!important}.mst{font-size:16.5px!important}
 .quote p{font-size:18px!important}.quote .en,.quote cite{font-size:16px!important}:root[lang="en"] .quote .en{font-size:18px!important}
 .sharelead{font-size:16.5px!important;line-height:1.6}
@@ -7174,7 +7180,7 @@ function lbRun(){ if(S.duo||!S.qs) return; const mid=S.matchId;
   if(S.lb&&S.lb.mid===mid&&S.lb.st!=="err") return lbPaint();
   S.lb={mid,st:STATS_ON?"load":"off",my:lbScore(),fmt:S.fmt}; lbPaint(); if(!STATS_ON) return;
   const ac=window.AbortController?new AbortController():null, tm=setTimeout(()=>ac&&ac.abort(),15000);
-  const body=JSON.stringify({type:"score",pid:statsPid(),mid,mode:"solo",fmt:S.fmt||"",pos:S.pos||"",lv:S.lv?S.lv.id:"",n:S.qs.length,name:S.name||"",
+  const body=JSON.stringify({type:"score",pid:statsPid(),mid,mode:"solo",fmt:S.fmt||"",pos:S.pos||"",lv:S.lv?S.lv.id:"",n:S.qs.length,name:S.name||"",num:(S.av&&S.av.num)||"",
     ver:GAME_VER+(/github\.io$/.test(location.hostname)?"":" TEST"),lang:typeof LANG!=="undefined"?LANG:"",qs:lbQs()});
   fetch(STATS_URL,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body,signal:ac?ac.signal:undefined})
     .then(r=>r.json()).then(d=>{ if(!d||!d.ok) throw 0; if(!S.lb||S.lb.mid!==mid) return; S.lb.st="ok"; S.lb.d=d; lbPaint(); })
@@ -7189,12 +7195,12 @@ function lbInner(){ const L=S.lb||{st:"load",my:lbScore()}, fm=tr(FORMATS[S.fmt]
   else if(L.st==="off") note=`<p class="lbnote">${L3("排名只在正式網站上計算。","Rankings are only worked out on the official site.","順位は公式サイトでのみ計算されます。")}</p>`;
   else if(L.st==="load") note=`<p class="lbnote">${L3("正在計算排名…","Working out your rank…","順位を計算中…")}</p>`;
   else note=`<p class="lbnote">${L3("排行榜暫時連不上。","Can't reach the leaderboard right now.","ランキングに接続できません。")} <button type="button" class="lbretry" data-lb="retry">${L3("再試一次","Try again","再試行")}</button></p>`;
-  const md=["🥇","🥈","🥉"], top=d&&d.top||[];
-  const rows=top.length?`<ol class="lbl">${top.map((t,i)=>`<li${t.me?' class="me"':""}><i>${md[i]||i+1}</i><span class="n">${esc(t.name)}</span><b>${t.score}</b><em>${esc(t.date)}</em></li>`).join("")}</ol>`
+  const md=["🥇","🥈","🥉"], top=(d&&d.top||[]).slice(0,20);
+  const rows=top.length?`<ol class="lbl">${top.map((t,i)=>`<li${t.me?' class="me"':""}><i>${md[i]||i+1}</i><span class="n">${t.num!=null&&String(t.num)!==""?esc(String(t.num))+". ":""}${esc(t.name)}</span><b>${t.score}</b><em>${esc(t.date)}</em></li>`).join("")}</ol>`
     :`<p class="lbnote">${L.st==="ok"?L3("還沒有人上榜。","No one on the board yet.","まだ誰もいません。"):L3("排名算好後才會顯示。","Shown once the ranking is ready.","順位の計算後に表示されます。")}</p>`;
   const how=`<p class="lbhowp">${L3("答對的題目才得分，星等越高分越多（1★ 100、2★ 130、3★ 160、4★ 190）；越快答對，最多再加 20%；再乘上選的難度（難度 1 ×1.0、2 ×1.1、3 ×1.2、4 ×1.3），換算成 0～1000 分。5 人、7／8 人、11 人制分開排名，同一人可以玩很多次。","Only right answers score, more for more stars (1★ 100, 2★ 130, 3★ 160, 4★ 190); answering fast adds up to 20%; then times the level you chose (level 1 ×1.0, 2 ×1.1, 3 ×1.2, 4 ×1.3), scaled to 0–1000. 5-, 7/8- and 11-a-side are ranked separately, and you can play as often as you like.","正解した問題だけ得点、星が多いほど高得点（1★100・2★130・3★160・4★190）。速く答えると最大 +20%。選んだ難易度（1 ×1.0・2 ×1.1・3 ×1.2・4 ×1.3）を掛けて 0〜1000 点に換算。5人・7/8人・11人制は別々のランキングで、何度でも挑戦できます。")}</p>`;
   const tg=(k,t)=>`<button type="button" class="lbt" data-lbt="${k}" aria-expanded="${op===k}">${t}<span aria-hidden="true">${op===k?"▴":"▾"}</span></button>`;
-  return `<p class="lbsum">${sum}</p>${note}<div class="lbts">${tg("top",L3("排行榜前10名","Top 10","トップ10"))}${tg("how",L3("分數計算規則","How scoring works","スコアの計算"))}</div>`
+  return `<p class="lbsum">${sum}</p>${note}<div class="lbts">${tg("top",L3("排行榜前20名","Top 20","トップ20"))}${tg("how",L3("分數計算規則","How scoring works","スコアの計算"))}</div>`
     +(op==="top"?`<div class="lbp">${rows}</div>`:op==="how"?`<div class="lbp">${how}</div>`:""); }
 document.addEventListener("click",e=>{ if(!e.target.closest) return; if(e.target.closest("[data-lb=retry]")) return lbRun();
   const t=e.target.closest("[data-lbt]"); if(t){ S.lbOpen=S.lbOpen===t.dataset.lbt?"":t.dataset.lbt; const b=document.getElementById("lbbox"); if(b) b.innerHTML=lbInner(); } });
@@ -8402,7 +8408,7 @@ function quoteHTML(score){
    MESSAGE BOX — a note to the designer. Visitors on a public link cannot write data the page could keep,
    so 寄出 opens the visitor's own mail app with the message filled in (and copies it, in case it does not open).
    ===================================================================== */
-const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r37d・2026/12/25";
+const DESIGNER_MAIL="mrwenz@gmail.com", GAME_VER="r37g・2026/12/26";
 // 足球題外話 (r32; r35l: last champions, season months, FF1, 基本規則 tab)
 const OT_EVENTS=[
   ["2027/6/5",["歐洲冠軍聯賽決賽","UEFA Champions League final","UEFAチャンピオンズリーグ決勝"],["西班牙馬德里 大都會球場。歐洲俱樂部的最高殿堂，一場定冠軍。","Estadio Metropolitano, Madrid. One match for Europe's biggest club title.","マドリード、エスタディオ・メトロポリターノ。欧州クラブ王者を決める一発勝負。"],["2025–26：巴黎聖日耳曼（PK 大戰勝兵工廠，連霸）","2025–26: Paris Saint-Germain (beat Arsenal on penalties, back-to-back)","2025–26：パリ・サンジェルマン（PK戦でアーセナルを下し連覇）"]],
